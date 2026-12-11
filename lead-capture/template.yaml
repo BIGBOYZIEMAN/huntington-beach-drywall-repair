@@ -12,7 +12,7 @@ Parameters:
     Description: SES-verified sender address or an address on an SES-verified domain.
   AllowedOrigins:
     Type: String
-    Description: Comma-separated site origins allowed to post, e.g. https://www.hbdrywallrepair.com,https://hbdrywallrepair.com
+    Description: Comma-separated site origins allowed to post, e.g. https://huntingtonbeachdrywallrepair.com,https://www.huntingtonbeachdrywallrepair.com
   TurnstileSecret:
     Type: String
     Default: ''
