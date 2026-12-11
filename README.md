@@ -43,7 +43,7 @@ Set `"phone": "(714) 555-1234"` in `site.config.json` and rebuild. That fills th
 3. **Lead Lambda:**
    ```bash
    aws login --profile treadrep-hosting
-   LEAD_TO=you@example.com LEAD_FROM=leads@huntingtonbeachdrywallrepair.com ./lead-capture/deploy.sh
+   LEAD_TO=you@example.com LEAD_FROM=leads@huntingtonbeachdrywallrepairs.com ./lead-capture/deploy.sh
    ```
    Copy the printed URL into `leadEndpoint`.
 4. **Turnstile (optional, free):** create a widget in Cloudflare and put the site key in `turnstileSiteKey`. Re-run the deploy with `TURNSTILE_SECRET=...`.
