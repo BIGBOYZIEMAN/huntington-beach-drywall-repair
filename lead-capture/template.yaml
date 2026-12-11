@@ -1,0 +1,121 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >
+  HB Drywall lead capture (standalone). Own DynamoDB table, IAM role and Lambda function URL.
+  Shares nothing with Treadrep or QuotePay stacks.
+
+Parameters:
+  LeadToEmail:
+    Type: String
+    Description: Where lead emails go (comma-separate for several). Must be SES-verified while SES is in sandbox.
+  LeadFromEmail:
+    Type: String
+    Description: SES-verified sender address or an address on an SES-verified domain.
+  AllowedOrigins:
+    Type: String
+    Description: Comma-separated site origins allowed to post, e.g. https://www.hbdrywallrepair.com,https://hbdrywallrepair.com
+  TurnstileSecret:
+    Type: String
+    Default: ''
+    NoEcho: true
+    Description: Cloudflare Turnstile secret key (leave blank to disable the check).
+
+Resources:
+  LeadsTable:
+    Type: AWS::DynamoDB::Table
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      TableName: hb-drywall-leads
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - { AttributeName: site, AttributeType: S }
+        - { AttributeName: createdAt, AttributeType: S }
+      KeySchema:
+        - { AttributeName: site, KeyType: HASH }
+        - { AttributeName: createdAt, KeyType: RANGE }
+      PointInTimeRecoverySpecification: { PointInTimeRecoveryEnabled: true }
+      SSESpecification: { SSEEnabled: true }
+      Tags: [{ Key: project, Value: hb-drywall }]
+
+  LeadFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: hb-drywall-lead-capture-role
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - { Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: sts:AssumeRole }
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+        - PolicyName: hb-drywall-leads
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Effect: Allow
+                Action: dynamodb:PutItem
+                Resource: !GetAtt LeadsTable.Arn
+              - Effect: Allow
+                Action: ses:SendEmail
+                Resource: '*'
+                Condition:
+                  StringEquals: { 'ses:FromAddress': !Ref LeadFromEmail }
+      Tags: [{ Key: project, Value: hb-drywall }]
+
+  LeadFunction:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: hb-drywall-lead-capture
+      Runtime: nodejs22.x
+      Architectures: [arm64]
+      Handler: handler.handler
+      MemorySize: 256
+      Timeout: 10
+      Role: !GetAtt LeadFunctionRole.Arn
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref LeadsTable
+          LEAD_TO_EMAIL: !Ref LeadToEmail
+          LEAD_FROM_EMAIL: !Ref LeadFromEmail
+          ALLOWED_ORIGINS: !Ref AllowedOrigins
+          TURNSTILE_SECRET: !Ref TurnstileSecret
+      Code:
+        # Placeholder; deploy.sh uploads handler.mjs right after the stack is created.
+        ZipFile: |
+          exports.handler = async () => ({ statusCode: 503, body: '{"error":"not deployed yet"}' });
+      Tags: [{ Key: project, Value: hb-drywall }]
+
+  LeadFunctionLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/hb-drywall-lead-capture
+      RetentionInDays: 30
+
+  LeadFunctionUrl:
+    Type: AWS::Lambda::Url
+    Properties:
+      TargetFunctionArn: !GetAtt LeadFunction.Arn
+      AuthType: NONE
+
+  LeadFunctionUrlPermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LeadFunction
+      Action: lambda:InvokeFunctionUrl
+      Principal: '*'
+      FunctionUrlAuthType: NONE
+
+  LeadFunctionInvokePermission:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref LeadFunction
+      Action: lambda:InvokeFunction
+      Principal: '*'
+      InvokedViaFunctionUrl: true
+
+Outputs:
+  LeadEndpoint:
+    Description: Put this in site.config.json as "leadEndpoint"
+    Value: !GetAtt LeadFunctionUrl.FunctionUrl
+  LeadsTableName:
+    Value: !Ref LeadsTable
