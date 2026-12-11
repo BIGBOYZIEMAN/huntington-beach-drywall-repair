@@ -10,8 +10,9 @@ const OUT = join(ROOT, 'dist');
 const C = JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8'));
 const SITE = C.siteUrl.replace(/\/$/, '');
 const now = new Date();
-const TODAY = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-const TODAY_LONG = now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+const TODAY = C.contentUpdated || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+const PUBLISHED = C.contentPublished || TODAY;
+const TODAY_LONG = new Date(TODAY + 'T12:00:00').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 // Pages without a form send estimate links to the home page form.
 let Q = '#quote';
 const ver = (f) => createHash('md5').update(readFileSync(join(ROOT, 'public', f))).digest('hex').slice(0, 8);
@@ -32,13 +33,14 @@ const IMG = {
   'finished-living-room': [900, 1350],
   'huntington-beach-pier': [1600, 1067],
   'huntington-beach-aerial': [1400, 786],
-  'damaged-wall-texture': [900, 1601],
+  'damaged-wall-texture': [640, 1138],
   'water-damage-drip': [1200, 674],
-  'sanding-wall-patch': [900, 1125],
 };
+const SRCSET = { 'hero-drywall-mud-trowel': '/img/hero-drywall-mud-trowel-640.webp 640w, /img/hero-drywall-mud-trowel-1280.webp 1280w, /img/hero-drywall-mud-trowel.webp 1920w' };
 const img = (name, alt, { cls = '', eager = false, sizes = '(min-width: 900px) 50vw, 100vw' } = {}) => {
   const [w, h] = IMG[name];
-  return `<img src="/img/${name}.webp" alt="${esc(alt)}" width="${w}" height="${h}"${cls ? ` class="${cls}"` : ''} sizes="${sizes}" ${eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"'}>`;
+  const srcset = SRCSET[name] ? ` srcset="${SRCSET[name]}"` : '';
+  return `<img src="/img/${name}.webp"${srcset} alt="${esc(alt)}" width="${w}" height="${h}"${cls ? ` class="${cls}"` : ''}${srcset ? ` sizes="${sizes}"` : ''} ${eager ? 'fetchpriority="high" decoding="async"' : 'loading="lazy" decoding="async"'}>`;
 };
 
 const ICONS = {
@@ -73,6 +75,11 @@ const business = () => {
   };
   if (telHref) b.telephone = telHref.replace('tel:', '');
   if (C.email) b.email = C.email;
+  if (telHref || C.email) {
+    b.contactPoint = { '@type': 'ContactPoint', contactType: 'customer service', areaServed: 'US-CA', availableLanguage: 'English' };
+    if (telHref) b.contactPoint.telephone = b.telephone;
+    if (C.email) b.contactPoint.email = C.email;
+  }
   return b;
 };
 const faqSchema = (faqs) => ({
@@ -97,7 +104,7 @@ const logo = `<a class="logo" href="/" aria-label="${esc(C.businessName)} home">
 const header = (active = '') => `
 <a class="skip" href="#main">Skip to content</a>
 <div class="topbar"><div class="wrap">
-  <span class="tb-left">${icon('pin', 16)} Serving Huntington Beach &amp; the OC coast <span class="sep">|</span> ${icon('clock', 16)} ${esc(C.hours.label)}</span>
+  <span class="tb-left">${icon('pin', 16)} Huntington Beach &amp; the OC coast <span class="sep">|</span> ${icon('check', 16)} Free estimates from local pros</span>
   <!-- PHONE SLOT: set "phone" in site.config.json and rebuild -->
   ${phoneSlot('tb-phone')}
 </div></div>
@@ -107,7 +114,7 @@ const header = (active = '') => `
     <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu"><span></span><span></span><span></span><span class="sr">Menu</span></button>
     <ul id="nav-menu">
       <li class="has-sub"><a href="/#services"${active === 'services' ? ' aria-current="page"' : ''}>Services</a>
-        <ul>${services.map((s) => `<li><a href="/${s.slug}/">${s.short}</a></li>`).join('')}</ul></li>
+        <ul>${services.map((s) => `<li><a href="/${s.slug}/">${esc(s.short)}</a></li>`).join('')}</ul></li>
       <li><a href="/${costGuide.slug}/">Pricing</a></li>
       <li><a href="/#area">Service Area</a></li>
       <li><a href="/#faq">FAQ</a></li>
@@ -142,11 +149,10 @@ const footer = () => `
     <h2 class="f-h">Contact</h2>
     <p><b>${esc(C.businessName)}</b><br><span itemprop="addressLocality">${esc(C.city)}</span>, <span itemprop="addressRegion">${esc(C.region)}</span> <span itemprop="postalCode">${esc(C.postalCode)}</span></p>
     <p>${telHref ? `<a href="${telHref}">${esc(C.phone)}</a>` : `<a href="${Q}">Request a call back</a>`}${C.email ? `<br><a href="mailto:${esc(C.email)}">${esc(C.email)}</a>` : ''}</p>
-    <p>Requests answered ${esc(C.hours.label)}</p>
   </div>
   <div>
     <h2 class="f-h">Services</h2>
-    <ul>${services.map((s) => `<li><a href="/${s.slug}/">${s.short}</a></li>`).join('')}<li><a href="/${costGuide.slug}/">Drywall Repair Cost</a></li></ul>
+    <ul>${services.map((s) => `<li><a href="/${s.slug}/">${esc(s.short)}</a></li>`).join('')}<li><a href="/${costGuide.slug}/">Drywall Repair Cost</a></li></ul>
   </div>
   <div>
     <h2 class="f-h">Service area</h2>
@@ -165,7 +171,7 @@ const layout = ({ path, title, description, body, schema = [], preload, noindex 
   const graph = { '@context': 'https://schema.org', '@graph': [
     business(),
     { '@type': 'WebSite', '@id': `${SITE}/#website`, url: SITE + '/', name: C.businessName, publisher: { '@id': BIZ_ID }, inLanguage: 'en-US' },
-    { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: title, description, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': BIZ_ID }, inLanguage: 'en-US', dateModified: TODAY, primaryImageOfPage: { '@type': 'ImageObject', url: SITE + ogImage } },
+    { '@type': 'WebPage', '@id': canonical + '#webpage', url: canonical, name: title, description, isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': BIZ_ID }, inLanguage: 'en-US', datePublished: PUBLISHED, dateModified: TODAY, primaryImageOfPage: { '@type': 'ImageObject', url: SITE + ogImage } },
     ...schema,
   ] };
   return `<!DOCTYPE html>
@@ -175,22 +181,20 @@ const layout = ({ path, title, description, body, schema = [], preload, noindex 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
-<link rel="canonical" href="${canonical}">
+${noindex ? '' : `<link rel="canonical" href="${canonical}">`}
 ${noindex ? '<meta name="robots" content="noindex, follow">' : '<meta name="robots" content="index, follow, max-image-preview:large">'}
-<meta name="geo.region" content="US-CA"><meta name="geo.placename" content="Huntington Beach">
-<meta name="geo.position" content="${C.geo.lat};${C.geo.lng}"><meta name="ICBM" content="${C.geo.lat}, ${C.geo.lng}">
 <meta name="theme-color" content="#0e2240">
 ${C.googleSiteVerification ? `<meta name="google-site-verification" content="${esc(C.googleSiteVerification)}">` : ''}
 ${C.bingSiteVerification ? `<meta name="msvalidate.01" content="${esc(C.bingSiteVerification)}">` : ''}
 <meta property="og:type" content="website"><meta property="og:site_name" content="${esc(C.businessName)}">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${canonical}"><meta property="og:image" content="${SITE}${ogImage}">
-<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:locale" content="en_US">
-<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Drywall finisher applying joint compound with a taping knife"><meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(description)}"><meta name="twitter:image" content="${SITE}${ogImage}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
-${preload ? `<link rel="preload" as="image" href="/img/${preload}.webp" fetchpriority="high">` : ''}
+<link rel="preload" href="/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/barlow-400.woff2" as="font" type="font/woff2" crossorigin>
+${preload ? `<link rel="preload" as="image" href="/img/${preload}.webp"${SRCSET[preload] ? ` imagesrcset="${SRCSET[preload]}" imagesizes="100vw"` : ''} fetchpriority="high">` : ''}
 <link rel="stylesheet" href="/css/site.css?v=${CSS_V}">
 <script type="application/ld+json">${JSON.stringify(graph)}</script>
 </head>
@@ -200,7 +204,7 @@ ${header()}
 ${body}
 </main>
 ${footer()}
-<script>window.HB_CONFIG=${JSON.stringify({ endpoint: C.leadEndpoint, src: C.sourceTag, phone: C.phone })};</script>
+<script type="application/json" id="hb-config">${JSON.stringify({ endpoint: C.leadEndpoint, src: C.sourceTag, phone: C.phone })}</script>
 <script src="/js/site.js?v=${JS_V}" defer></script>
 ${C.turnstileSiteKey ? '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>' : ''}
 </body>
@@ -234,7 +238,7 @@ const ctaBand = (page) => `
 
 const serviceCards = (exclude) => services.filter((s) => s.slug !== exclude).map((s) => `
   <a class="svc-card reveal" href="/${s.slug}/">
-    <div class="svc-img">${img(s.img, `${s.short} in Huntington Beach`, { sizes: '(min-width: 900px) 33vw, 100vw' })}</div>
+    <div class="svc-img">${img(s.img, s.alt, { sizes: '(min-width: 900px) 33vw, 100vw' })}</div>
     <div class="svc-body"><span class="svc-ico">${icon(s.icon, 26)}</span><h3>${s.short}</h3><p>${s.blurb}</p><span class="more">Learn more →</span></div>
   </a>`).join('');
 
@@ -371,7 +375,9 @@ const servicePage = (s) => {
 </section>
 <div class="wrap content-grid">
   <article class="prose">
+    <section class="answer-box reveal"><h2>Quick answer</h2><p>${p.answer}</p></section>
     ${p.sections.map((sec) => `<section class="reveal"><h2>${sec.h2}</h2>${sec.list ? `<ul class="ticks ticks-ink">${sec.list.map((li) => `<li>${icon('check', 18)} ${li}</li>`).join('')}</ul>` : ''}${sec.html || ''}</section>`).join('')}
+    <p class="reveal"><a class="more" href="/${costGuide.slug}/">Compare all drywall repair prices in Huntington Beach →</a></p>
   </article>
   <aside class="sidebar">
     <div class="form-card sticky">
@@ -395,7 +401,7 @@ ${ctaBand(path)}`;
     ogImage: '/img/og-hb-drywall-repair.jpg',
     schema: [
       breadcrumb([['Home', '/'], [s.short, path]]),
-      { '@type': 'Service', '@id': url(path) + '#service', name: p.h1, serviceType: p.serviceType, broker: { '@id': BIZ_ID }, areaServed: { '@type': 'City', name: 'Huntington Beach', sameAs: 'https://en.wikipedia.org/wiki/Huntington_Beach,_California' }, url: url(path) },
+      { '@type': 'Service', '@id': url(path) + '#service', name: p.h1, serviceType: p.serviceType, description: p.answer, image: `${SITE}/img/${p.hero}.webp`, broker: { '@id': BIZ_ID }, areaServed: { '@type': 'City', name: 'Huntington Beach', sameAs: 'https://en.wikipedia.org/wiki/Huntington_Beach,_California' }, url: url(path) },
       faqSchema(p.faqs),
     ],
     body,
@@ -446,7 +452,11 @@ ${faqBlock(g.faqs, 'Drywall pricing questions')}
 ${ctaBand(path)}`;
   return layout({
     path, title: g.title, description: g.description, preload: g.hero,
-    schema: [breadcrumb([['Home', '/'], [g.short, path]]), faqSchema(g.faqs)],
+    schema: [
+      breadcrumb([['Home', '/'], [g.short, path]]),
+      { '@type': 'Article', '@id': url(path) + '#article', headline: g.h1, description: g.description, datePublished: PUBLISHED, dateModified: TODAY, author: { '@id': BIZ_ID }, publisher: { '@id': BIZ_ID }, image: `${SITE}/img/${g.hero}.webp`, mainEntityOfPage: { '@id': url(path) + '#webpage' } },
+      faqSchema(g.faqs),
+    ],
     body,
   });
 };
@@ -484,7 +494,7 @@ const privacy = simplePage({
 const terms = simplePage({
   path: '/terms/',
   title: 'Terms of Use | HB Drywall Repair',
-  description: 'Terms for using the HB Drywall Repair referral service.',
+  description: 'Terms of use for HB Drywall Repair, a free referral service connecting Huntington Beach homeowners with independent, licensed drywall contractors.',
   h1: 'Terms of Use',
   html: `<p>Last updated ${TODAY_LONG}.</p>
 <h2>A referral service, not a contractor</h2><p>${esc(C.businessName)} connects homeowners with independent drywall contractors. We do not perform, supervise or guarantee any construction work. Any estimate, contract, payment, warranty or work is strictly between you and the contractor you choose.</p>
@@ -499,7 +509,7 @@ const notFound = layout({
   path: '/404.html', noindex: true, hasForm: false,
   title: 'Page not found | HB Drywall Repair',
   description: 'This page could not be found.',
-  body: `<section class="section"><div class="wrap narrow prose center"><h1 class="h-section">Looks like this page has a hole in it.</h1><p>We couldn’t find that page. Try one of these instead:</p><ul class="links">${services.map((s) => `<li><a href="/${s.slug}/">${s.short}</a></li>`).join('')}</ul><p><a class="btn" href="/">Go to the home page</a></p></div></section>`,
+  body: `<section class="section"><div class="wrap narrow prose center"><h1 class="h-section">Looks like this page has a hole in it.</h1><p>We couldn’t find that page. Try one of these instead:</p><ul class="links">${services.map((s) => `<li><a href="/${s.slug}/">${esc(s.short)}</a></li>`).join('')}</ul><p><a class="btn" href="/">Go to the home page</a></p></div></section>`,
 });
 
 // ---------- write ----------
@@ -524,24 +534,37 @@ ${indexable.map((p) => `  <url><loc>${url(p)}</loc><lastmod>${TODAY}</lastmod></
 `);
 write('robots.txt', `User-agent: *
 Allow: /
-Disallow: /thank-you/
+
+# AI search crawlers (search inclusion, not training)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
 
 Sitemap: ${SITE}/sitemap.xml
 `);
 write('llms.txt', `# ${C.businessName}
 
-> Free referral service connecting homeowners in Huntington Beach, California and nearby Orange County cities (${areas.nearby.map((a) => a.name).join(', ')}) with independent, licensed local drywall contractors. Not a contractor itself.${C.phone ? ` Phone: ${C.phone}.` : ''}
+> Free referral service that connects homeowners in Huntington Beach, California and nearby Orange County cities (${areas.nearby.map((a) => a.name).join(', ')}) with independent, licensed local drywall contractors. ${C.businessName} is not a contractor; the contractor quotes, performs and guarantees the work.${C.phone ? ` Phone: ${C.phone}.` : ''}
+
+Last updated: ${TODAY}
+
+## About
+- Business model: free for homeowners; contractors may pay referral fees
+- Service area: Huntington Beach ZIPs ${areas.zips.join(', ')} and nearby cities
+- Estimate request form: ${SITE}/#quote
+
+## Pricing guide
+- [Drywall repair cost in Huntington Beach](${SITE}/${costGuide.slug}/): ${costGuide.answer.replace(/<[^>]+>/g, '')}
+
+## Typical prices
+${costGuide.table.map(([job, price]) => `- ${job}: ${price.replace(/ – /g, '–')}`).join('\n')}
 
 ## Services
-${services.map((s) => `- [${s.short}](${SITE}/${s.slug}/): ${s.blurb}`).join('\n')}
-
-## Pricing (typical Huntington Beach ranges; full guide: ${SITE}/${costGuide.slug}/)
-- Small holes and nail pops: $150–$300
-- Doorknob-size hole, patched and textured: $175–$350
-- Water-damaged section replaced: $500–$1,100
-- Popcorn ceiling removal: $2.50–$5.00 per sq ft
-
-## Contact
-- Free estimate form: ${SITE}/#quote
+${services.map((s) => `- [${s.short}](${SITE}/${s.slug}/): ${servicePages[s.slug].answer}`).join('\n')}
 `);
 console.log(`Built ${indexable.length + 2} pages -> dist/`);

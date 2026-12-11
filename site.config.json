@@ -1,7 +1,7 @@
 {
   "businessName": "HB Drywall Repair",
   "legalName": "HB Drywall Repair",
-  "siteUrl": "https://www.hbdrywallrepair.com",
+  "siteUrl": "https://huntingtonbeachdrywallrepair.com",
   "phone": "",
   "email": "",
   "city": "Huntington Beach",
@@ -17,9 +17,11 @@
     "close": "18:00",
     "label": "Mon–Sat 7am–6pm"
   },
-  "leadEndpoint": "",
+  "leadEndpoint": "https://xbet6dcdcbxwlmq3elbudfusde0nlnsk.lambda-url.us-east-1.on.aws/",
   "turnstileSiteKey": "",
   "sourceTag": "hbdrywallrepair",
   "googleSiteVerification": "",
-  "bingSiteVerification": ""
+  "bingSiteVerification": "",
+  "contentUpdated": "2026-12-10",
+  "contentPublished": "2026-12-10"
 }

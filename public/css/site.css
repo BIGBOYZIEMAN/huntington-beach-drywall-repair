@@ -1,8 +1,15 @@
+@font-face{font-family:"Barlow";font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/barlow-condensed-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/barlow-condensed-800.woff2) format("woff2")}
+@font-face{font-family:"Barlow Fallback";src:local("Arial");size-adjust:95%;ascent-override:100%;descent-override:20%}
+@font-face{font-family:"Condensed Fallback";src:local("Arial Narrow"),local("Arial");size-adjust:82%;ascent-override:105%}
 :root{
   --navy:#0e2240;--navy-2:#16325a;--steel:#2a4a75;--orange:#f26b1d;--orange-d:#d4570f;--orange-ui:#bb4a09;--orange-ui-d:#863506;
   --mud:#f5f3ee;--paper:#fff;--ink:#1a2230;--muted:#5b6575;--line:#e3e0d8;
   --radius:10px;--shadow:0 18px 40px -18px rgba(14,34,64,.35);
-  --head:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"Barlow",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  --head:"Barlow Condensed","Condensed Fallback","Arial Narrow",Arial,sans-serif;--body:"Barlow","Barlow Fallback",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:90px}

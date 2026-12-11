@@ -1,7 +1,8 @@
 (function () {
   var doc = document.documentElement;
   doc.classList.add('js');
-  var cfg = window.HB_CONFIG || {};
+  var cfg = {};
+  try { cfg = JSON.parse(document.getElementById('hb-config').textContent); } catch (e) {}
 
   // Mobile nav
   var toggle = document.querySelector('.nav-toggle');

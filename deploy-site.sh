@@ -2,7 +2,7 @@
 # Manual Amplify deploy (no GitHub needed). Creates/uses its own Amplify app "hb-drywall-repair".
 set -euo pipefail
 PROFILE="${AWS_PROFILE:-treadrep-hosting}"
-REGION="${AWS_REGION:-us-west-2}"
+REGION="${AWS_REGION:-us-east-1}"
 APP_NAME="hb-drywall-repair"
 BRANCH="main"
 cd "$(dirname "$0")"

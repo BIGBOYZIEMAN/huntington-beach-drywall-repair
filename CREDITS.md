@@ -12,4 +12,3 @@
 | huntington-beach-aerial | https://unsplash.com/photos/3UocuHpBcZQ |
 | damaged-wall-texture | https://unsplash.com/photos/white-concrete-wall-with-hole-ps8Cfl8os70 |
 | water-damage-drip | https://unsplash.com/photos/_dRvgM3mlTM |
-| sanding-wall-patch | https://unsplash.com/photos/-WK5bA14jt0 |

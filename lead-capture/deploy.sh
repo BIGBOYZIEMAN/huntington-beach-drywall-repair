@@ -3,9 +3,9 @@
 # Usage: LEAD_TO=you@example.com LEAD_FROM=leads@yourdomain.com ./lead-capture/deploy.sh
 set -euo pipefail
 PROFILE="${AWS_PROFILE:-treadrep-hosting}"
-REGION="${AWS_REGION:-us-west-2}"
+REGION="${AWS_REGION:-us-east-1}"
 STACK="hb-drywall-leads"
-ORIGINS="${ORIGINS:-https://www.hbdrywallrepair.com,https://hbdrywallrepair.com}"
+ORIGINS="${ORIGINS:-https://huntingtonbeachdrywallrepair.com,https://www.huntingtonbeachdrywallrepair.com,https://main.d3655rr0piyk3w.amplifyapp.com}"
 : "${LEAD_TO:?set LEAD_TO to the email that should receive leads}"
 : "${LEAD_FROM:?set LEAD_FROM to an SES-verified sender}"
 DIR="$(cd "$(dirname "$0")" && pwd)"

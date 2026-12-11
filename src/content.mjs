@@ -23,6 +23,7 @@ export const areas = {
 export const services = [
   {
     slug: 'drywall-hole-crack-repair',
+    alt: 'Damaged wall with peeling texture and exposed patch area',
     short: 'Holes & Cracks',
     icon: 'hole',
     img: 'damaged-wall-texture',
@@ -30,6 +31,7 @@ export const services = [
   },
   {
     slug: 'water-damage-drywall-repair',
+    alt: 'Water dripping onto a wet surface from a leak',
     short: 'Water Damage Repair',
     icon: 'drop',
     img: 'water-damage-drip',
@@ -37,6 +39,7 @@ export const services = [
   },
   {
     slug: 'drywall-texture-matching',
+    alt: 'Paint roller applying primer over a repaired drywall wall',
     short: 'Texture Matching',
     icon: 'texture',
     img: 'paint-roller-finish',
@@ -44,6 +47,7 @@ export const services = [
   },
   {
     slug: 'popcorn-ceiling-removal',
+    alt: 'Bright living room with smooth, freshly finished walls and ceiling',
     short: 'Popcorn Ceiling Removal',
     icon: 'ceiling',
     img: 'finished-living-room',
@@ -51,6 +55,7 @@ export const services = [
   },
   {
     slug: 'drywall-installation',
+    alt: 'Garage with new drywall hung, taped and first coat of mud',
     short: 'Drywall Installation',
     icon: 'board',
     img: 'garage-drywall-taped',
@@ -63,6 +68,7 @@ const finePrint = 'Typical Huntington Beach ranges, not a quote. Your price is s
 // ---------- Service pages ----------
 export const servicePages = {
   'drywall-hole-crack-repair': {
+    answer: 'Drywall hole and crack repair in Huntington Beach typically costs $150 to $350 for nail pops, small holes and doorknob holes, including texture matching, and $300 to $650 for larger patches. Recurring settling cracks that need re-taping run $250 to $500. Most small patches take one or two short visits, and a licensed local contractor sets the final price.',
     title: 'Drywall Hole & Crack Repair in Huntington Beach, CA',
     description: 'Get matched with a local drywall pro for holes, nail pops and cracks in Huntington Beach. Typical cost from $150. Free, no-obligation estimates.',
     h1: 'Drywall Hole & Crack Repair in Huntington Beach',
@@ -108,6 +114,7 @@ export const servicePages = {
   },
 
   'water-damage-drywall-repair': {
+    answer: 'Repairing water-damaged drywall in Huntington Beach typically costs $450 to $900 for a stained ceiling section and $500 to $1,100 for a wall section, including new board, texture and primer. The leak must be fixed and the area dry first. Soft, sagging or crumbly drywall has to be cut out and replaced, not painted over.',
     title: 'Water Damage Drywall & Ceiling Repair in Huntington Beach',
     description: 'Water-stained or sagging drywall ceiling? Get matched with a local pro to cut out wet board and rebuild. Typically $450–$1,100. Free estimates.',
     h1: 'Water Damage Drywall Repair in Huntington Beach',
@@ -164,6 +171,7 @@ export const servicePages = {
   },
 
   'drywall-texture-matching': {
+    answer: 'Drywall texture matching in Huntington Beach is usually included in the price of a repair. Retexturing a full wall typically runs $400 to $900, and a smooth Level 5 skim coat costs $1,200 to $3,000 per room. The most common local textures are orange peel, knockdown and skip trowel, and a good finisher tests the match on scrap board first.',
     title: 'Drywall Texture Matching in Huntington Beach, CA',
     description: 'Find a Huntington Beach drywall pro to match orange peel, knockdown, skip trowel or Level 5 smooth so patches disappear. Free estimates.',
     h1: 'Drywall Texture Matching in Huntington Beach',
@@ -211,6 +219,7 @@ export const servicePages = {
   },
 
   'popcorn-ceiling-removal': {
+    answer: 'Popcorn ceiling removal in Huntington Beach typically costs $2.50 to $5.00 per square foot, or about $400 to $750 for a 12×12 bedroom, including a smooth skim coat and primer. Ceilings installed before the mid-1980s should be lab tested for asbestos first ($50–$100 per sample), and positive ceilings must be removed by a licensed abatement contractor.',
     title: 'Popcorn Ceiling Removal in Huntington Beach, CA',
     description: 'Get quotes for popcorn ceiling removal in Huntington Beach: asbestos test first, then scrape, skim coat and prime. Typically $2.50–$5.00/sq ft.',
     h1: 'Popcorn Ceiling Removal in Huntington Beach',
@@ -253,6 +262,7 @@ export const servicePages = {
   },
 
   'drywall-installation': {
+    answer: 'New drywall in Huntington Beach typically costs $2.75 to $4.50 per square foot to hang, tape and finish to Level 4, and a two-car garage runs about $4,000 to $8,000 for walls and ceiling. Garage conversions and ADUs need a City of Huntington Beach building permit, and the finish level should be written on your estimate.',
     title: 'Garage & ADU Drywall Installation | Huntington Beach',
     description: 'Get quotes from local pros to hang, tape and finish drywall for garages, ADUs and remodels in Huntington Beach. Typically $2.75–$4.50/sq ft.',
     h1: 'Drywall Installation in Huntington Beach',
@@ -315,7 +325,7 @@ export const costGuide = {
   h1: 'Drywall Repair Cost in Huntington Beach',
   lede: 'Straight answers on what drywall work typically costs in Huntington Beach, what drives the price up or down, and how to get an accurate quote fast.',
   hero: 'paint-roller-finish',
-  answer: 'Most drywall repairs in Huntington Beach cost <b>$150 to $1,100</b>. Small holes and nail pops run $150–$350, larger patches with texture matching $300–$650, and water-damaged sections that need new board $500–$1,100. Popcorn ceiling removal is about $2.50–$5.00 per sq ft, and new drywall is about $2.75–$4.50 per sq ft hung and finished.',
+  answer: 'Most single drywall repairs in Huntington Beach cost <b>$150 to $1,100</b>. Nail pops and small holes run $150–$350, larger patches with texture matching $300–$650, and water-damaged sections that need new board $450–$1,100. Popcorn ceiling removal is about $2.50–$5.00 per sq ft, and new drywall is $2.75–$4.50 per sq ft hung and finished.',
   table: [
     ['Nail pops & small dings (a few)', '$150 – $300', 'drywall-hole-crack-repair'],
     ['Doorknob-size hole, patched & textured', '$175 – $350', 'drywall-hole-crack-repair'],
@@ -345,6 +355,16 @@ export const costGuide = {
       h2: 'DIY or hire a drywall contractor?',
       html: `<p>A nail pop or a hole smaller than a quarter is a reasonable DIY job with a tub of spackle and a putty knife. Hire it out when the hole is bigger than your hand, the wall has texture you need to match, the damage came from water, or it’s on a ceiling. Those are the jobs where a DIY patch usually still shows after paint.</p>
 <p>In California, any job over $1,000 in labor and materials has to be done by a contractor licensed with the CSLB. You can check any license for free at <a href="https://www.cslb.ca.gov/" rel="noopener" target="_blank">cslb.ca.gov</a>.</p>`,
+    },
+    {
+      h2: 'What a good drywall quote should include',
+      list: [
+        'The exact areas being repaired, with rough sizes',
+        'The texture to be matched and the finish level (for example, Level 4 with orange peel)',
+        'Whether primer and paint are included, and whose paint is used',
+        'Cleanup, dust protection and how many visits it takes',
+        'The contractor’s CSLB license number for any job over $1,000',
+      ],
     },
     {
       h2: 'How to get an accurate quote fast',
